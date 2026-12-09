@@ -1,0 +1,17 @@
+{
+  "name": "appcb-public-hearings",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Node backend + CMS for the APPCB public hearings data (static mirror keeps working without it)",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "seed": "node backend/seed.js",
+    "reseed": "node backend/seed.js --force",
+    "test": "node --test \"backend/test/*.test.js\""
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "license": "UNLICENSED"
+}

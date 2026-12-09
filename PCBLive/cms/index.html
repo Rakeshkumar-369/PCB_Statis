@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Public Hearings CMS | APPCB</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">APPCB</span>
+      <span class="brand-text">Public Hearings CMS</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="link" id="view-public" href="/PCBLive/ForPublic/PublicHearings.html" target="_blank" rel="noopener">View public page</a>
+      <span class="who" id="who" hidden></span>
+      <button class="btn btn-ghost" id="settings-btn" type="button" hidden>Settings</button>
+      <button class="btn btn-ghost" id="logout" type="button" hidden>Sign out</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <p class="notice" id="notice" hidden></p>
+
+    <!-- login -->
+    <section class="card login-card" id="login-view" hidden>
+      <h1>Sign in</h1>
+      <p class="muted">Manage the public hearings published under For Public → Public Hearings.</p>
+      <form id="login-form" class="form-stack" novalidate>
+        <label class="field">
+          <span>Username</span>
+          <input id="login-username" name="username" autocomplete="username" required />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+        </label>
+        <p class="error" id="login-error" hidden></p>
+        <button class="btn btn-primary" type="submit" id="login-submit">Sign in</button>
+      </form>
+    </section>
+
+    <!-- cms -->
+    <section id="app-view" hidden>
+      <div id="hearings-view">
+      <div class="stats" id="stats"></div>
+
+      <div class="card">
+        <div class="toolbar">
+          <input type="search" id="search" placeholder="Search hearings…" aria-label="Search hearings" />
+          <select id="filter-status" aria-label="Filter by status">
+            <option value="">All statuses</option>
+            <option value="published">Published</option>
+            <option value="draft">Draft</option>
+          </select>
+          <select id="filter-office" aria-label="Filter by regional office">
+            <option value="">All regional offices</option>
+          </select>
+          <button class="btn btn-primary" id="new-hearing" type="button">New hearing</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="grid">
+            <thead>
+              <tr>
+                <th class="col-no">#</th>
+                <th>Name and location of the hearing</th>
+                <th class="col-date">Hearing date</th>
+                <th>Time &amp; venue</th>
+                <th>Regional office</th>
+                <th class="col-docs">Docs</th>
+                <th class="col-status">Status</th>
+                <th class="col-actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+
+        <div class="pager">
+          <button class="btn btn-ghost" id="prev-page" type="button">Previous</button>
+          <span id="page-info" class="muted"></span>
+          <button class="btn btn-ghost" id="next-page" type="button">Next</button>
+        </div>
+      </div>
+      </div>
+
+      <!-- settings -->
+      <section id="settings-view" hidden>
+        <div class="settings-head">
+          <div>
+            <h1>Settings</h1>
+            <p class="muted small">Account security and the documents uploaded through the CMS.</p>
+          </div>
+          <button class="btn btn-ghost" id="back-to-hearings" type="button">&larr; Back to hearings</button>
+        </div>
+
+        <div class="settings-grid">
+          <section class="card">
+            <h2>Admin account</h2>
+            <p class="muted small">
+              Signed in as <strong id="settings-user"></strong>. After a change you stay signed in on
+              this browser; any other signed-in browser is signed out.
+            </p>
+
+            <form id="password-form" class="form-stack" novalidate>
+              <label class="field">
+                <span>Current password</span>
+                <input id="pw-current" type="password" autocomplete="current-password" required />
+              </label>
+
+              <label class="field">
+                <span>New password</span>
+                <input id="pw-new" type="password" autocomplete="new-password" required />
+                <span class="muted small">At least 8 characters.</span>
+              </label>
+
+              <label class="field">
+                <span>Repeat new password</span>
+                <input id="pw-confirm" type="password" autocomplete="new-password" required />
+              </label>
+
+              <p class="error" id="pw-error" hidden></p>
+
+              <div class="editor-actions">
+                <button class="btn btn-primary" type="submit" id="pw-save">Change password</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="card">
+            <div class="settings-head">
+              <h2>Uploaded files</h2>
+              <button class="btn btn-ghost" id="refresh-uploads" type="button">Refresh</button>
+            </div>
+            <p class="muted small" id="uploads-summary">Loading&hellip;</p>
+
+            <div class="table-wrap">
+              <table class="grid uploads-grid">
+                <thead>
+                  <tr>
+                    <th>File</th>
+                    <th class="col-size">Size</th>
+                    <th class="col-date">Uploaded</th>
+                    <th>Used by</th>
+                    <th class="col-actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="upload-rows"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- editor -->
+  <dialog id="editor" class="editor">
+    <form id="hearing-form" method="dialog" novalidate>
+      <h2 id="editor-title">New hearing</h2>
+
+      <label class="field">
+        <span>Name and location of the hearing <em>*</em></span>
+        <textarea id="f-title" rows="2" required maxlength="2000"></textarea>
+      </label>
+
+      <div class="grid-3">
+        <label class="field">
+          <span>Hearing date</span>
+          <input id="f-date" type="date" />
+        </label>
+        <label class="field">
+          <span>Regional office</span>
+          <input id="f-office" list="office-list" />
+          <datalist id="office-list"></datalist>
+        </label>
+        <label class="field">
+          <span>Status</span>
+          <select id="f-status">
+            <option value="published">Published</option>
+            <option value="draft">Draft</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Time &amp; venue of the hearing</span>
+        <input id="f-venue" />
+      </label>
+
+      <label class="field">
+        <span>Line of activity</span>
+        <input id="f-activity" />
+      </label>
+
+      <fieldset class="documents">
+        <legend>Documents pertaining to the hearing</legend>
+        <div id="doc-rows"></div>
+        <button class="btn btn-ghost" id="add-doc" type="button">Add document</button>
+        <p class="muted small">Upload the document itself (PDF, Word, Excel, PowerPoint, ZIP, TXT, JPG or PNG, up to 20&nbsp;MB). It is published with the hearing.</p>
+      </fieldset>
+
+      <p class="error" id="form-error" hidden></p>
+
+      <div class="editor-actions">
+        <button class="btn btn-ghost" type="button" id="cancel-edit">Cancel</button>
+        <button class="btn btn-primary" type="submit" id="save-hearing">Save hearing</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <template id="doc-row-template">
+    <div class="doc-row">
+      <input class="doc-label" placeholder="Label (e.g. English executive summary)" />
+      <div class="doc-pick">
+        <input class="doc-file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.txt,.jpg,.jpeg,.png" />
+        <a class="doc-link" target="_blank" rel="noopener" hidden></a>
+        <span class="doc-status muted small"></span>
+      </div>
+      <input class="doc-url" type="hidden" />
+      <button class="btn btn-danger-ghost doc-remove" type="button" aria-label="Remove document">×</button>
+    </div>
+  </template>
+</body>
+</html>

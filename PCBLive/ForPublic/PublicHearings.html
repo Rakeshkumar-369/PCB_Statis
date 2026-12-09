@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 
 <html lang="en">
-<head><script src="../../js/inline/block-babe4ac6.js"></script>
+<head>
+<!-- Network is intentionally enabled on this page only: the public hearings
+     table is loaded from the CMS API (Scripts/public-hearings.js). -->
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title> APPCB</title>
@@ -127,6 +129,11 @@
     width: 100%;
     max-width: 100%;
     overflow-x: auto;
+}
+#ph-live-note {
+    margin: 14px 0 0;
+    font-size: 13px;
+    color: #555;
 }
 #tblPublicHearings td img {
     max-width: 30px;
@@ -22585,5 +22592,6 @@ District, Andhra Pradesh. </td>
 <script src="../CalenderJS/jquery-ui-1.14.2.min.js" type="text/javascript"></script>
 <link href="../Scripts/select2.min.css" rel="stylesheet" type="text/css"/>
 <script src="../Scripts/select2.min.js" type="text/javascript"></script>
+<script src="../../Scripts/public-hearings.js" type="text/javascript"></script>
 </body>
 </html>
